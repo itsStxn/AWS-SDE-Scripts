@@ -4,8 +4,9 @@
 # Region and service matching is case-insensitive.
 #
 # Usage: regid.sh [--service SERVICE] <REGION_CODE|REGION_NAME>
-#   SERVICE: api_v1 (default), api_v2, ingestion_v1, ingestion_v2,
+#   SERVICE: api_v1, api_v2, ingestion_v1, ingestion_v2,
 #            l3nts_v1, l3nts_acquisition, l3nts_exporters
+#   The default is REGID_DEFAULT from .env, or api_v1 if unset.
 # Examples:
 #   regid.sh IAD                      # api_v1 account in us-east-1
 #   regid.sh --service ingestion_v1 us-east-1
@@ -22,12 +23,12 @@ SERVICES=(api_v1 api_v2 ingestion_v1 ingestion_v2 l3nts_v1 l3nts_acquisition l3n
 
 usage() {
     echo "Usage: $(basename "$0") [--service SERVICE] <REGION_CODE|REGION_NAME>" >&2
-    echo "  SERVICE: ${SERVICES[*]} (default: api_v1)" >&2
+    echo "  SERVICE: ${SERVICES[*]} (default: ${REGID_DEFAULT:-api_v1})" >&2
     return 2
 }
 
 regid() {
-    local service="api_v1" region=""
+    local service="${REGID_DEFAULT:-api_v1}" region=""
 
     while [[ $# -gt 0 ]]; do
         case "$1" in
@@ -36,7 +37,7 @@ regid() {
                 service="$2"; shift 2 ;;
             --service=*)
                 service="${1#*=}"; shift
-                [[ -n "$service" ]] || service="api_v1" ;;
+                [[ -n "$service" ]] || service="${REGID_DEFAULT:-api_v1}" ;;
             -h|--help)
                 usage; return 2 ;;
             -*)
